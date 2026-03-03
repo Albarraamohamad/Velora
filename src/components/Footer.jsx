@@ -2,26 +2,28 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { FiArrowUpRight, FiGithub, FiTwitter, FiLinkedin, FiInstagram, FiCpu, FiGlobe } from 'react-icons/fi';
+import { FiArrowUpRight, FiGithub, FiTwitter, FiLinkedin, FiInstagram, FiGlobe } from 'react-icons/fi';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const KineticFooter = () => {
   const footerRef = useRef(null);
+  const bigTextRef = useRef(null);
 
   useLayoutEffect(() => {
     let ctx = gsap.context(() => {
-      gsap.fromTo(".big-text", 
-        { y: 50, opacity: 0 },
+      // Optimized Parallax with GPU acceleration
+      gsap.fromTo(bigTextRef.current, 
+        { yPercent: 30, opacity: 0 },
         { 
-          y: -50, 
-          opacity: 1, 
+          yPercent: -30, 
+          opacity: 0.05, 
           ease: "none",
           scrollTrigger: {
             trigger: footerRef.current,
             start: "top bottom",
             end: "bottom bottom",
-            scrub: 1
+            scrub: 1.5,
           }
         }
       );
@@ -38,46 +40,48 @@ const KineticFooter = () => {
   return (
     <footer 
       ref={footerRef} 
-      className="relative min-h-screen w-full bg-[#020408] text-white flex flex-col overflow-hidden border-t border-white/5"
+      className="relative min-h-screen w-full bg-[#020408] text-white flex flex-col overflow-hidden border-t border-white/5 transform-gpu"
     >
-      {/* BACKGROUND DATA GRID */}
-      <div className="absolute inset-0 opacity-[0.02] pointer-events-none" 
-        style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '40px 40px' }} 
+      {/* DATA GRID BACKGROUND */}
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" 
+        style={{ backgroundImage: 'radial-gradient(#fff 0.8px, transparent 0.8px)', backgroundSize: '50px 50px' }} 
       />
 
-      {/* 1. TOP SECTION (Flexible height) */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-6 pt-20 md:pt-32">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
+      {/* 1. TOP SECTION */}
+      <div className="relative z-10 max-w-7xl mx-auto w-full px-6 pt-24 md:pt-32">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+          
           {/* BRAND COLUMN */}
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+          <div className="lg:col-span-5">
+            <div className="flex items-center gap-4 mb-8">
+              <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center font-black text-xl shadow-[0_0_20px_rgba(37,99,235,0.3)]">
                 V
               </div>
-              <span className="text-2xl font-black uppercase tracking-tighter">Velora Media</span>
+              <span className="text-3xl font-black uppercase tracking-tighter">Velora Media</span>
             </div>
-            <p className="text-zinc-500 text-lg max-w-sm font-medium leading-relaxed">
+            <p className="text-zinc-500 text-lg max-w-sm font-medium leading-relaxed mb-10">
               Deploying high-velocity infrastructure for the next generation of digital authority.
             </p>
-            <div className="flex gap-4 mt-8">
+            <div className="flex gap-4">
               {[FiGithub, FiTwitter, FiLinkedin, FiInstagram].map((Icon, i) => (
-                <a key={i} href="#" className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-blue-600 hover:border-blue-600 transition-all group">
-                  <Icon className="text-zinc-500 group-hover:text-black transition-colors" />
+                <a key={i} href="#" className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-blue-600 hover:border-blue-600 transition-all duration-500 group">
+                  <Icon className="text-zinc-400 group-hover:text-white transition-colors" />
                 </a>
               ))}
             </div>
           </div>
 
           {/* LINKS COLUMNS */}
-          <div className="md:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-8">
+          <div className="lg:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-12">
             {footerLinks.map((group, i) => (
               <div key={i}>
-                <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500 mb-6">{group.title}</h4>
-                <ul className="space-y-4">
+                <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-blue-500 mb-8">{group.title}</h4>
+                <ul className="space-y-5">
                   {group.links.map((link, j) => (
                     <li key={j}>
-                      <a href="#" className="text-zinc-400 hover:text-white transition-colors flex items-center gap-2 group text-sm font-bold uppercase tracking-widest">
-                        {link} <FiArrowUpRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <a href="#" className="text-zinc-400 hover:text-white transition-all flex items-center gap-2 group text-[11px] font-black uppercase tracking-[0.2em]">
+                        {link} 
+                        <FiArrowUpRight className="opacity-0 -translate-y-1 translate-x-1 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 transition-all duration-300" />
                       </a>
                     </li>
                   ))}
@@ -88,40 +92,48 @@ const KineticFooter = () => {
         </div>
       </div>
 
-      {/* 2. MIDDLE SECTION (Pushes the bottom section down) */}
-      <div className="flex-grow flex items-center justify-center min-h-[300px] pointer-events-none select-none overflow-hidden">
-        <h2 className="big-text text-[13vw] font-black uppercase tracking-tighter leading-none text-white/[0.03] whitespace-nowrap">
+      {/* 2. KINETIC TEXT (PARALLAX) */}
+      <div className="flex-grow flex items-center justify-center pointer-events-none select-none overflow-hidden py-20">
+        <h2 
+          ref={bigTextRef}
+          className="text-[15vw] font-black uppercase tracking-tighter leading-none text-white/[0.02] whitespace-nowrap will-change-transform"
+        >
           VELORA MEDIA
         </h2>
       </div>
 
-      {/* 3. BOTTOM SECTION (Fixed at base) */}
-      <div className="relative z-10 w-full px-6 pb-10 mt-auto">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10 pt-10 border-t border-white/5">
-          <div className="flex items-center gap-6 order-2 md:order-1">
-            <span className="text-[10px] font-black text-zinc-600 uppercase tracking-widest">© 2026 Bit PI Node</span>
-            <div className="flex items-center gap-2">
-              <FiGlobe className="text-blue-500 text-xs" />
-              <span className="text-[10px] font-black text-zinc-600 uppercase tracking-widest">Global Ops Node</span>
+      {/* 3. BASELINE SECTION */}
+      <div className="relative z-10 w-full px-6 pb-12 mt-auto">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12 pt-12 border-t border-white/5">
+          
+          <div className="flex items-center gap-8 order-2 md:order-1">
+            <span className="text-[9px] font-black text-zinc-700 uppercase tracking-[0.3em]">© 2026 VELORA NODES</span>
+            <div className="flex items-center gap-2 px-3 py-1 bg-white/[0.02] border border-white/5 rounded-full">
+              <FiGlobe className="text-blue-500 text-[10px]" />
+              <span className="text-[9px] font-black text-zinc-500 uppercase tracking-widest">Global Ops Node</span>
             </div>
           </div>
           
           <button 
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="group flex flex-col items-center gap-2 order-1 md:order-2"
+            className="group flex flex-col items-center gap-3 order-1 md:order-2"
           >
-            <div className="w-1 h-12 bg-zinc-800 rounded-full overflow-hidden relative">
-              <div className="absolute top-0 left-0 w-full h-full bg-blue-600 -translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
+            <div className="w-[1px] h-14 bg-zinc-800 rounded-full overflow-hidden relative">
+              <div className="absolute top-0 left-0 w-full h-full bg-blue-600 -translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-expo" />
             </div>
-            <span className="text-[8px] font-black text-zinc-600 uppercase tracking-[0.4em]">Back to Core</span>
+            <span className="text-[9px] font-black text-zinc-500 uppercase tracking-[0.5em] group-hover:text-blue-500 transition-colors duration-500">Back to Core</span>
           </button>
 
-          <div className="hidden md:flex gap-4 order-3">
+          <div className="hidden md:flex items-center gap-6 order-3">
              <div className="flex flex-col items-end">
-                <span className="text-[8px] font-black text-zinc-600 uppercase tracking-widest">Server Latency</span>
-                <span className="text-xs font-black text-blue-500">2ms // Optimized</span>
+                <span className="text-[8px] font-black text-zinc-700 uppercase tracking-widest mb-1">Infrastructure Status</span>
+                <div className="flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                  <span className="text-[10px] font-black text-blue-500 uppercase tracking-tighter italic">2ms // Fully Optimized</span>
+                </div>
              </div>
           </div>
+
         </div>
       </div>
     </footer>
